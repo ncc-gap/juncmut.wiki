@@ -165,7 +165,6 @@ singularity exec $PWD/image/juncmut_v0.5.0.sif \
     -output_file $PWD/output/ERR204987/ERR204987.juncmut.annot.txt \
     -reference $PWD/reference/Homo_sapiens_assembly38.fasta \
     -gnomad $PWD/gnomad/gnomad.genomes.r3.0.sites.vcf.gz
-
 ```
 
 After successful execution, you will be able to find the result file names as `$PWD/output/ERR204987/ERR204987.juncmut.annot.txt`.
