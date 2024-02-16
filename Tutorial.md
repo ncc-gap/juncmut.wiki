@@ -159,7 +159,7 @@ wget https://hgdownload.soe.ucsc.edu/gbdb/hg38/gnomAD/vcf/gnomad.genomes.r3.0.si
 ```
 
 ```
-singularity exec $PWD/image/juncmut_v0.5.0.sif \
+singularity exec $PWD/image/juncmut_0.5.5.sif \
   juncmut annot \
     -input_file $PWD/output/ERR204987/ERR204987.juncmut.txt \
     -output_file $PWD/output/ERR204987/ERR204987.juncmut.annot.txt \
