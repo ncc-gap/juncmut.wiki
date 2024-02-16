@@ -150,21 +150,13 @@ $PWD/output/
 
 This step annotates gene information to the SSCV data obtained above.
 
-Use the following command to download the gnomAD vcf files. (236GByte)
-
-```
-mkdir -p $PWD/gnomad
-wget https://hgdownload.soe.ucsc.edu/gbdb/hg38/gnomAD/vcf/gnomad.genomes.r3.0.sites.vcf.gz -P $PWD/gnomad
-wget https://hgdownload.soe.ucsc.edu/gbdb/hg38/gnomAD/vcf/gnomad.genomes.r3.0.sites.vcf.gz.tbi -P $PWD/gnomad
-```
-
 ```
 singularity exec $PWD/image/juncmut_0.5.5.sif \
   juncmut annot \
     -input_file $PWD/output/ERR204987/ERR204987.juncmut.txt \
     -output_file $PWD/output/ERR204987/ERR204987.juncmut.annot.txt \
     -reference $PWD/reference/Homo_sapiens_assembly38.fasta \
-    -gnomad $PWD/gnomad/gnomad.genomes.r3.0.sites.vcf.gz
+    -gnomad s3://gnomad-public-us-east-1/release/3.0/vcf/genomes/gnomad.genomes.r3.0.sites.vcf.bgz
 ```
 
 After successful execution, you will be able to find the result file names as `$PWD/output/ERR204987/ERR204987.juncmut.annot.txt`.
