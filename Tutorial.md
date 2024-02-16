@@ -89,6 +89,7 @@ Singularity> samtools sort -T $PWD/bam/ERR204987/ERR204987.Aligned.sortedByCoord
  -@ 6 -m 3G $PWD/bam/ERR204987/ERR204987.Aligned.out.bam -O bam > $PWD/bam/ERR204987/ERR204987.Aligned.sortedByCoord.out.bam
 
 Singularity> samtools index $PWD/bam/ERR204987/ERR204987.Aligned.sortedByCoord.out.bam
+Singularity> exit
 ```
 
 Remove temporary files.
@@ -120,10 +121,10 @@ singularity exec $PWD/image/juncmut_0.5.5.sif tabix $PWD/control_panel/gtex_hg38
 
 ## get stage
 
-This step gets the SSCV result.
-
+This step gets the SSCV result. (5 minutes)
 ```
-singularity exec $PWD/image/juncmut_v0.5.0.sif \
+mkdir -p $PWD/output/ERR204987
+singularity exec $PWD/image/juncmut_0.5.5.sif \
   juncmut get \
     -input_file $PWD/bam/ERR204987/ERR204987.SJ.out.tab \
     -rna_bam $PWD/bam/ERR204987/ERR204987.Aligned.sortedByCoord.out.bam \
@@ -135,7 +136,7 @@ singularity exec $PWD/image/juncmut_v0.5.0.sif \
     -read_num_thres 3 -freq_thres 0.05 -mut_num_thres 2 -mut_freq_thres 0.05
 ```
 
-After successful completion, you will find supporting reads stratified by deletions, insertions, and rearrangements: 
+After successful completion, you will be able to find the result file names as `$PWD/output/ERR204987/ERR204987.juncmut.txt`. 
 
 ```
 $PWD/output/
