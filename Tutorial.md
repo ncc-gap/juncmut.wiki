@@ -29,9 +29,8 @@ wget https://storage.googleapis.com/genomics-public-data/resources/broad/hg38/v0
 wget https://storage.googleapis.com/genomics-public-data/resources/broad/hg38/v0/Homo_sapiens_assembly38.fasta.fai -P $PWD/reference/
 ```
 
-Next, create STAR index file.
+Next, create STAR index file. (40 minutes)
 
-(40 minutes)
 ```
 mkdir $PWD/reference/star-2.7.9a_gencode-40
 wget ftp://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/release_40/GRCh37_mapping/gencode.v40lift37.annotation.gtf.gz \
@@ -55,17 +54,15 @@ The RNA Sequencing data used in the bioRxiv paper is available through the publi
 
 [SRA-toolkit](https://github.com/ncbi/sra-tools) is a set of tools for working with data registered in the SRA.
 
-Use the following command to download sequence data.
+Use the following command to download sequence data. (30 minutes)
 
-(30 minutes)
 ```
 mkdir -p $PWD/fastq/ERR204987
 singularity exec $PWD/image/sra-tools_3.0.0.sif fasterq-dump -e 8 -O $PWD/fastq/ERR204987 ERR204987
 ```
 
-Next, alignment with STAR and sorting with samtools.
+Next, alignment with STAR and sorting with samtools. (30 minutes)
 
-(20 minutes)
 ```
 mkdir -p $PWD/bam/ERR204987/
 singularity shell $PWD/image/star_0.3.0.sif
@@ -96,8 +93,8 @@ Singularity> samtools index $PWD/bam/ERR204987/ERR204987.Aligned.sortedByCoord.o
 
 Remove temporary files.
 ```
-rm -r $PWD/fastq/
-rm $PWD/bam/COLO829/COLO829.unsorted.bam
+rm -r $PWD/fastq/ERR204987/
+rm $PWD/bam/ERR204987/ERR204987.Aligned.out.bam
 ```
 
 ### UCSC genome annotation database
@@ -109,7 +106,7 @@ mkdir -p $PWD/gencode
 wget http://hgdownload.soe.ucsc.edu/goldenPath/hg38/database/wgEncodeGencodeBasicV39.txt.gz -P $PWD/gencode
 ```
 
-### Control panel
+### Control panel files
 
 We prepared a control panel that has been created, which you can download by the following command:
 ```
@@ -152,9 +149,8 @@ $PWD/output/
 
 This step annotates gene information to the SSCV data obtained above.
 
-Use the following command to download the gnomAD vcf files.
+Use the following command to download the gnomAD vcf files. (236GByte)
 
-(236GByte)
 ```
 mkdir -p $PWD/gnomad
 wget https://hgdownload.soe.ucsc.edu/gbdb/hg38/gnomAD/vcf/gnomad.genomes.r3.0.sites.vcf.gz -P $PWD/gnomad
