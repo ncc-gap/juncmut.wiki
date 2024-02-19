@@ -6,7 +6,7 @@
 
  - CPU: 8vCPUs
  - Memory: 32GByte RAM
- - Free space: 50GByte
+ - Free space: 150GByte
 
 ### Pull singularity images
 
