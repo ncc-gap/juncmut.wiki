@@ -132,7 +132,7 @@ singularity exec $PWD/image/juncmut_0.5.5.sif \
     -output_bam $PWD/output/ERR204987/ERR204987.juncmut.filt.bam \
     -reference $PWD/reference/Homo_sapiens_assembly38.fasta \
     -control_file $PWD/control_panel/SJ_control_2_4_liftHg38_chr.sort.bed.gz $PWD/control_panel/gtex_hg38_r2s8.bed.gz \
-    -genecode_gene_file $PWD/gencode/wgEncodeGencodeBasicV34_hg38.txt.gz \
+    -genecode_gene_file $PWD/gencode/wgEncodeGencodeBasicV34.txt.gz \
     -read_num_thres 3 -freq_thres 0.05 -mut_num_thres 2 -mut_freq_thres 0.05
 ```
 
