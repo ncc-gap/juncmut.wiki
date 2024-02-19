@@ -15,7 +15,7 @@ Use the following command to pull the required singularity images.
 ```
 mkdir $PWD/image
 singularity pull $PWD/image/sra-tools_3.0.0.sif docker://aokad/sra-toolkit:2.11.0
-singularity pull $PWD/image/star_0.3.0.sif docker://gcatworkflow/star:0.3.0
+singularity pull $PWD/image/star_2.7.5c.sif docker://aokad/star:2.7.5c
 singularity pull $PWD/image/juncmut_0.5.5.sif docker://aokad/juncmut:0.5.5
 ```
 
@@ -25,25 +25,14 @@ Use the following command to download the reference.
 
 ```
 mkdir $PWD/reference
-wget https://storage.googleapis.com/genomics-public-data/resources/broad/hg38/v0/Homo_sapiens_assembly38.fasta -P $PWD/reference/
-wget https://storage.googleapis.com/genomics-public-data/resources/broad/hg38/v0/Homo_sapiens_assembly38.fasta.fai -P $PWD/reference/
-```
 
-Next, create STAR index file. (40 minutes)
+wget https://api.gdc.cancer.gov/data/254f697d-310d-4d7d-a27b-27fbf767a834 -O $PWD/reference/GRCh38.d1.vd1.fa.tar.gz
+tar -xvf $PWD/reference/GRCh38.d1.vd1.fa.tar.gz -C $PWD/reference/
+rm $PWD/reference/GRCh38.d1.vd1.fa.tar.gz
 
-```
-mkdir $PWD/reference/star-2.7.9a_gencode-40
-wget ftp://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/release_40/GRCh37_mapping/gencode.v40lift37.annotation.gtf.gz \
-  -P $PWD/reference/star-2.7.9a_gencode-40
-gzip -dv $PWD/reference/star-2.7.9a_gencode-40/gencode.v40lift37.annotation.gtf.gz
-
-singularity exec $PWD/image/star_0.3.0.sif STAR \
---runThreadN 8 \
---runMode genomeGenerate \
---genomeDir $PWD/reference/star-2.7.9a_gencode-40 \
---genomeFastaFiles $PWD/reference/Homo_sapiens_assembly38.fasta \
---sjdbGTFfile $PWD/reference/star-2.7.9a_gencode-40/gencode.v40lift37.annotation.gtf \
---sjdbOverhang 100
+wget https://api.gdc.cancer.gov/data/c0008693-0583-4eac-bd5c-583070763893 -O $PWD/reference/star-2.7.5c_GRCh38.d1.vd1_gencode.v36.tgz
+tar -xvf $PWD/reference/star-2.7.5c_GRCh38.d1.vd1_gencode.v36.tgz -C $PWD/reference/
+rm $PWD/reference/star-2.7.5c_GRCh38.d1.vd1_gencode.v36.tgz
 ```
 
 ### RNA data
@@ -68,7 +57,7 @@ mkdir -p $PWD/bam/ERR204987/
 singularity shell $PWD/image/star_0.3.0.sif
 
 Singularity> STAR \
- --genomeDir $PWD/reference/star-2.7.9a_gencode-40 \
+ --genomeDir $PWD/reference/star-2.7.5c_GRCh38.d1.vd1_gencode.v3 \
  --readFilesIn $PWD/fastq/ERR204987/ERR204987_1.fastq $PWD/fastq/ERR204987/ERR204987_2.fastq \
  --outFileNamePrefix $PWD/bam/ERR204987/ERR204987. \
  --outSAMstrandField intronMotif \
@@ -86,7 +75,8 @@ Singularity> STAR \
  --runThreadN 6
 
 Singularity> samtools sort -T $PWD/bam/ERR204987/ERR204987.Aligned.sortedByCoord.out \
- -@ 6 -m 3G $PWD/bam/ERR204987/ERR204987.Aligned.out.bam -O bam > $PWD/bam/ERR204987/ERR204987.Aligned.sortedByCoord.out.bam
+ -@ 6 -m 3G $PWD/bam/ERR204987/ERR204987.Aligned.out.bam \
+ -O bam > $PWD/bam/ERR204987/ERR204987.Aligned.sortedByCoord.out.bam
 
 Singularity> samtools index $PWD/bam/ERR204987/ERR204987.Aligned.sortedByCoord.out.bam
 Singularity> exit
@@ -130,7 +120,7 @@ singularity exec $PWD/image/juncmut_0.5.5.sif \
     -rna_bam $PWD/bam/ERR204987/ERR204987.Aligned.sortedByCoord.out.bam \
     -output_file $PWD/output/ERR204987/ERR204987.juncmut.txt \
     -output_bam $PWD/output/ERR204987/ERR204987.juncmut.filt.bam \
-    -reference $PWD/reference/Homo_sapiens_assembly38.fasta \
+    -reference $PWD/reference/GRCh38.d1.vd1.fa \
     -control_file $PWD/control_panel/SJ_control_2_4_liftHg38_chr.sort.bed.gz $PWD/control_panel/gtex_hg38_r2s8.bed.gz \
     -genecode_gene_file $PWD/gencode/wgEncodeGencodeBasicV34.txt.gz \
     -read_num_thres 3 -freq_thres 0.05 -mut_num_thres 2 -mut_freq_thres 0.05
@@ -155,7 +145,7 @@ singularity exec $PWD/image/juncmut_0.5.5.sif \
   juncmut annot \
     -input_file $PWD/output/ERR204987/ERR204987.juncmut.txt \
     -output_file $PWD/output/ERR204987/ERR204987.juncmut.annot.txt \
-    -reference $PWD/reference/Homo_sapiens_assembly38.fasta \
+    -reference $PWD/reference/GRCh38.d1.vd1.fa \
     -gnomad s3://gnomad-public-us-east-1/release/3.0/vcf/genomes/gnomad.genomes.r3.0.sites.vcf.bgz
 ```
 
