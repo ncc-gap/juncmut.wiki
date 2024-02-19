@@ -104,7 +104,7 @@ Use the following command to download the UCSC genome annotation database.
 
 ```
 mkdir -p $PWD/gencode
-wget http://hgdownload.soe.ucsc.edu/goldenPath/hg38/database/wgEncodeGencodeBasicV34_hg38.txt.gz -P $PWD/gencode
+wget https://hgdownload.soe.ucsc.edu/goldenPath/hg38/database/wgEncodeGencodeBasicV34.txt.gz -P $PWD/gencode
 ```
 
 ### Control panel files
