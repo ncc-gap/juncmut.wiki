@@ -15,7 +15,7 @@ Use the following command to pull the required singularity images.
 ```
 mkdir $PWD/image
 singularity pull $PWD/image/sra-tools_3.0.0.sif docker://aokad/sra-toolkit:2.11.0
-singularity pull $PWD/image/star_2.7.5c.sif docker://aokad/star:2.7.5c
+singularity pull $PWD/image/star_0.3.0.sif docker://gcatworkflow/star:0.3.0
 singularity pull $PWD/image/juncmut_0.5.5.sif docker://aokad/juncmut:0.5.5
 ```
 
@@ -29,10 +29,23 @@ mkdir $PWD/reference
 wget https://api.gdc.cancer.gov/data/254f697d-310d-4d7d-a27b-27fbf767a834 -O $PWD/reference/GRCh38.d1.vd1.fa.tar.gz
 tar -xvf $PWD/reference/GRCh38.d1.vd1.fa.tar.gz -C $PWD/reference/
 rm $PWD/reference/GRCh38.d1.vd1.fa.tar.gz
+```
 
-wget https://api.gdc.cancer.gov/data/c0008693-0583-4eac-bd5c-583070763893 -O $PWD/reference/star-2.7.5c_GRCh38.d1.vd1_gencode.v36.tgz
-tar -xvf $PWD/reference/star-2.7.5c_GRCh38.d1.vd1_gencode.v36.tgz -C $PWD/reference/
-rm $PWD/reference/star-2.7.5c_GRCh38.d1.vd1_gencode.v36.tgz
+Next, create STAR index file. (40 minutes)
+
+```
+mkdir $PWD/reference/star-2.7.9a_gencode-40
+wget ftp://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/release_40/GRCh37_mapping/gencode.v40lift37.annotation.gtf.gz \
+  -P $PWD/reference/star-2.7.9a_gencode-40
+gzip -dv $PWD/reference/star-2.7.9a_gencode-40/gencode.v40lift37.annotation.gtf.gz
+
+singularity exec $PWD/image/star_0.3.0.sif STAR \
+--runThreadN 8 \
+--runMode genomeGenerate \
+--genomeDir $PWD/reference/star-2.7.9a_gencode-40 \
+--genomeFastaFiles $PWD/reference/GRCh38.d1.vd1.fa \
+--sjdbGTFfile $PWD/reference/star-2.7.9a_gencode-40/gencode.v40lift37.annotation.gtf \
+--sjdbOverhang 100
 ```
 
 ### RNA data
@@ -54,10 +67,10 @@ Next, alignment with STAR and sorting with samtools.
 
 ```
 mkdir -p $PWD/bam/ERR204987/
-singularity shell $PWD/image/star_2.7.5c.sif 
+singularity shell $PWD/image/star_0.3.0.sif
 
 Singularity> STAR \
- --genomeDir $PWD/reference/star-2.7.5c_GRCh38.d1.vd1_gencode.v36 \
+ --genomeDir $PWD/reference/star-2.7.9a_gencode-40 \
  --readFilesIn $PWD/fastq/ERR204987/ERR204987_1.fastq $PWD/fastq/ERR204987/ERR204987_2.fastq \
  --outFileNamePrefix $PWD/bam/ERR204987/ERR204987. \
  --outSAMstrandField intronMotif \
