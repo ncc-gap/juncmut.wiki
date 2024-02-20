@@ -57,7 +57,7 @@ mkdir -p $PWD/bam/ERR204987/
 singularity shell $PWD/image/star_2.7.5c.sif 
 
 Singularity> STAR \
- --genomeDir $PWD/reference/star-2.7.5c_GRCh38.d1.vd1_gencode.v3 \
+ --genomeDir $PWD/reference/star-2.7.5c_GRCh38.d1.vd1_gencode.v36 \
  --readFilesIn $PWD/fastq/ERR204987/ERR204987_1.fastq $PWD/fastq/ERR204987/ERR204987_2.fastq \
  --outFileNamePrefix $PWD/bam/ERR204987/ERR204987. \
  --outSAMstrandField intronMotif \
