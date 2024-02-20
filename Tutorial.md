@@ -54,7 +54,7 @@ Next, alignment with STAR and sorting with samtools. (30 minutes)
 
 ```
 mkdir -p $PWD/bam/ERR204987/
-singularity shell $PWD/image/star_0.3.0.sif
+singularity shell $PWD/image/star_2.7.5c.sif 
 
 Singularity> STAR \
  --genomeDir $PWD/reference/star-2.7.5c_GRCh38.d1.vd1_gencode.v3 \
