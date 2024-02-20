@@ -50,7 +50,7 @@ mkdir -p $PWD/fastq/ERR204987
 singularity exec $PWD/image/sra-tools_3.0.0.sif fasterq-dump -e 8 -O $PWD/fastq/ERR204987 ERR204987
 ```
 
-Next, alignment with STAR and sorting with samtools. (30 minutes)
+Next, alignment with STAR and sorting with samtools.
 
 ```
 mkdir -p $PWD/bam/ERR204987/
