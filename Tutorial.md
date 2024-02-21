@@ -34,17 +34,17 @@ rm $PWD/reference/GRCh38.d1.vd1.fa.tar.gz
 Next, create STAR index file. (40 minutes)
 
 ```
-mkdir $PWD/reference/star-2.7.9a_gencode-40
-wget ftp://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/release_40/GRCh37_mapping/gencode.v40lift37.annotation.gtf.gz \
-  -P $PWD/reference/star-2.7.9a_gencode-40
-gzip -dv $PWD/reference/star-2.7.9a_gencode-40/gencode.v40lift37.annotation.gtf.gz
+mkdir $PWD/reference/star-2.7.9a_gencode-45
+wget https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/release_45/gencode.v45.annotation.gtf.gz \
+  -P $PWD/reference/star-2.7.9a_gencode-45
+gzip -dv $PWD/reference/star-2.7.9a_gencode-45/gencode.v45.annotation.gtf.gz
 
 singularity exec $PWD/image/star_0.3.0.sif STAR \
 --runThreadN 8 \
 --runMode genomeGenerate \
---genomeDir $PWD/reference/star-2.7.9a_gencode-40 \
+--genomeDir $PWD/reference/star-2.7.9a_gencode-45 \
 --genomeFastaFiles $PWD/reference/GRCh38.d1.vd1.fa \
---sjdbGTFfile $PWD/reference/star-2.7.9a_gencode-40/gencode.v40lift37.annotation.gtf \
+--sjdbGTFfile $PWD/reference/star-2.7.9a_gencode-45/gencode.v45.annotation.gtf \
 --sjdbOverhang 100
 ```
 
@@ -70,7 +70,7 @@ mkdir -p $PWD/bam/ERR204987/
 singularity shell $PWD/image/star_0.3.0.sif
 
 Singularity> STAR \
- --genomeDir $PWD/reference/star-2.7.9a_gencode-40 \
+ --genomeDir $PWD/reference/star-2.7.9a_gencode-45 \
  --readFilesIn $PWD/fastq/ERR204987/ERR204987_1.fastq $PWD/fastq/ERR204987/ERR204987_2.fastq \
  --outFileNamePrefix $PWD/bam/ERR204987/ERR204987. \
  --outSAMstrandField intronMotif \
@@ -107,7 +107,7 @@ Use the following command to download the UCSC genome annotation database.
 
 ```
 mkdir -p $PWD/gencode
-wget https://hgdownload.soe.ucsc.edu/goldenPath/hg38/database/wgEncodeGencodeBasicV34.txt.gz -P $PWD/gencode
+wget https://hgdownload.soe.ucsc.edu/goldenPath/hg38/database/wgEncodeGencodeCompV45.txt.gz -P $PWD/gencode
 ```
 
 ### Control panel files
@@ -115,10 +115,10 @@ wget https://hgdownload.soe.ucsc.edu/goldenPath/hg38/database/wgEncodeGencodeBas
 We prepared a control panel that has been created, which you can download by the following command:
 ```
 mkdir -p $PWD/control_panel
-wget https://zenodo.org/api/files/{uuid}/SJ_control_2_4_liftHg38_chr.sort.bed.gz -P $PWD/control_panel/
+wget https://zenodo.org/records/10686502/files/SJ_control_2_4_liftHg38_chr.sort.bed.gz -P $PWD/control_panel/
 singularity exec $PWD/image/juncmut_0.5.5.sif tabix $PWD/control_panel/SJ_control_2_4_liftHg38_chr.sort.bed.gz
 
-wget https://zenodo.org/api/files/{uuid}/gtex_hg38_r2s8.bed.gz -P $PWD/control_panel/
+wget https://zenodo.org/records/10686502/files/gtex_hg38_r2s8.bed.gz -P $PWD/control_panel/
 singularity exec $PWD/image/juncmut_0.5.5.sif tabix $PWD/control_panel/gtex_hg38_r2s8.bed.gz
 ```
 
@@ -135,7 +135,7 @@ singularity exec $PWD/image/juncmut_0.5.5.sif \
     -output_bam $PWD/output/ERR204987/ERR204987.juncmut.filt.bam \
     -reference $PWD/reference/GRCh38.d1.vd1.fa \
     -control_file $PWD/control_panel/SJ_control_2_4_liftHg38_chr.sort.bed.gz $PWD/control_panel/gtex_hg38_r2s8.bed.gz \
-    -genecode_gene_file $PWD/gencode/wgEncodeGencodeBasicV34.txt.gz \
+    -genecode_gene_file $PWD/gencode/wgEncodeGencodeCompV45.txt.gz \
     -read_num_thres 3 -freq_thres 0.05 -mut_num_thres 2 -mut_freq_thres 0.05
 ```
 
