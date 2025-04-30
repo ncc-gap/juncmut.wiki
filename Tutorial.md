@@ -8,15 +8,15 @@
  - Memory: 32GByte RAM
  - Free space: 80GByte
 
-### Pull singularity images
+### Pull apptainer images
 
-Use the following command to pull the required singularity images.
+Use the following command to pull the required apptainer images.
 
 ```
 mkdir $PWD/image
-singularity pull $PWD/image/sra-tools_3.0.0.sif docker://aokad/sra-toolkit:2.11.0
-singularity pull $PWD/image/star_0.3.0.sif docker://gcatworkflow/star:0.3.0
-singularity pull $PWD/image/juncmut_0.5.5.sif docker://aokad/juncmut:0.5.5
+apptainer pull $PWD/image/sra-tools_3.0.0.sif docker://aokad/sra-toolkit:2.11.0
+apptainer pull $PWD/image/star_0.3.0.sif docker://gcatworkflow/star:0.3.0
+apptainer pull $PWD/image/juncmut_0.6.0.sif docker://aokad/juncmut:0.6.0
 ```
 
 ### Download reference files
@@ -39,7 +39,7 @@ wget https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/release_45/gencod
   -P $PWD/reference/star-2.7.9a_gencode-45
 gzip -dv $PWD/reference/star-2.7.9a_gencode-45/gencode.v45.annotation.gtf.gz
 
-singularity exec $PWD/image/star_0.3.0.sif STAR \
+apptainer exec $PWD/image/star_0.3.0.sif STAR \
 --runThreadN 8 \
 --runMode genomeGenerate \
 --genomeDir $PWD/reference/star-2.7.9a_gencode-45 \
@@ -50,29 +50,29 @@ singularity exec $PWD/image/star_0.3.0.sif STAR \
 
 ### RNA data
 
-The RNA Sequencing data used in the bioRxiv paper is available through the public sequence repository service (BioProject ID: PRJEB3366):
+The RNA Sequencing data used in the [paper](https://www.nature.com/articles/s41467-024-55185-y) is available through the public sequence repository service (BioProject ID: PRJEB3366):
 
- - [ERR204987](https://www.ncbi.nlm.nih.gov/sra/ERX179669)
+ - [ERR188044](https://www.ncbi.nlm.nih.gov/sra/ERX162864)
 
 [SRA-toolkit](https://github.com/ncbi/sra-tools) is a set of tools for working with data registered in the SRA.
 
 Use the following command to download sequence data. (30 minutes)
 
 ```
-mkdir -p $PWD/fastq/ERR204987
-singularity exec $PWD/image/sra-tools_3.0.0.sif fasterq-dump -e 8 -O $PWD/fastq/ERR204987 ERR204987
+mkdir -p $PWD/fastq/ERR188044
+apptainer exec $PWD/image/sra-tools_3.0.0.sif fasterq-dump -e 8 -O $PWD/fastq/ERR188044 ERR188044
 ```
 
 Next, alignment with STAR and sorting with samtools.
 
 ```
-mkdir -p $PWD/bam/ERR204987/
-singularity shell $PWD/image/star_0.3.0.sif
+mkdir -p $PWD/bam/ERR188044/
+apptainer shell $PWD/image/star_0.3.0.sif
 
-Singularity> STAR \
+apptainer> STAR \
  --genomeDir $PWD/reference/star-2.7.9a_gencode-45 \
- --readFilesIn $PWD/fastq/ERR204987/ERR204987_1.fastq $PWD/fastq/ERR204987/ERR204987_2.fastq \
- --outFileNamePrefix $PWD/bam/ERR204987/ERR204987. \
+ --readFilesIn $PWD/fastq/ERR188044/ERR188044_1.fastq $PWD/fastq/ERR188044/ERR188044_2.fastq \
+ --outFileNamePrefix $PWD/bam/ERR188044/ERR188044. \
  --outSAMstrandField intronMotif \
  --outSAMunmapped Within \
  --alignMatesGapMax 500000 \
@@ -87,18 +87,18 @@ Singularity> STAR \
  --outSAMtype BAM Unsorted \
  --runThreadN 6
 
-Singularity> samtools sort -T $PWD/bam/ERR204987/ERR204987.Aligned.sortedByCoord.out \
- -@ 6 -m 3G $PWD/bam/ERR204987/ERR204987.Aligned.out.bam \
- -O bam > $PWD/bam/ERR204987/ERR204987.Aligned.sortedByCoord.out.bam
+apptainer> samtools sort -T $PWD/bam/ERR188044/ERR188044.Aligned.sortedByCoord.out \
+ -@ 6 -m 3G $PWD/bam/ERR188044/ERR188044.Aligned.out.bam \
+ -O bam > $PWD/bam/ERR188044/ERR188044.Aligned.sortedByCoord.out.bam
 
-Singularity> samtools index $PWD/bam/ERR204987/ERR204987.Aligned.sortedByCoord.out.bam
-Singularity> exit
+apptainer> samtools index $PWD/bam/ERR188044/ERR188044.Aligned.sortedByCoord.out.bam
+apptainer> exit
 ```
 
 Remove temporary files.
 ```
-rm -r $PWD/fastq/ERR204987/
-rm $PWD/bam/ERR204987/ERR204987.Aligned.out.bam
+rm -r $PWD/fastq/ERR188044/
+rm $PWD/bam/ERR188044/ERR188044.Aligned.out.bam
 ```
 
 ### UCSC genome annotation database
@@ -107,7 +107,7 @@ Use the following command to download the UCSC genome annotation database.
 
 ```
 mkdir -p $PWD/gencode
-wget https://hgdownload.soe.ucsc.edu/goldenPath/hg38/database/wgEncodeGencodeCompV45.txt.gz -P $PWD/gencode
+wget https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/release_46/gencode.v46.basic.annotation.gtf.gz -P $PWD/gencode
 ```
 
 ### Control panel files
@@ -116,50 +116,84 @@ We prepared a control panel that has been created, which you can download by the
 ```
 mkdir -p $PWD/control_panel
 wget https://zenodo.org/records/10686502/files/SJ_control_2_4_liftHg38_chr.sort.bed.gz -P $PWD/control_panel/
-singularity exec $PWD/image/juncmut_0.5.5.sif tabix $PWD/control_panel/SJ_control_2_4_liftHg38_chr.sort.bed.gz
+apptainer exec $PWD/image/juncmut_0.6.0.sif tabix $PWD/control_panel/SJ_control_2_4_liftHg38_chr.sort.bed.gz
 
 wget https://zenodo.org/records/10686502/files/gtex_hg38_r2s8.bed.gz -P $PWD/control_panel/
-singularity exec $PWD/image/juncmut_0.5.5.sif tabix $PWD/control_panel/gtex_hg38_r2s8.bed.gz
+apptainer exec $PWD/image/juncmut_0.6.0.sif tabix $PWD/control_panel/gtex_hg38_r2s8.bed.gz
 ```
 
 ## get stage
 
-This step gets the SSCV result. (5 minutes)
+This step gets the SSCV result. (few minutes)
 ```
-mkdir -p $PWD/output/ERR204987
-singularity exec $PWD/image/juncmut_0.5.5.sif \
-  juncmut get \
-    -input_file $PWD/bam/ERR204987/ERR204987.SJ.out.tab \
-    -rna_bam $PWD/bam/ERR204987/ERR204987.Aligned.sortedByCoord.out.bam \
-    -output_file $PWD/output/ERR204987/ERR204987.juncmut.txt \
-    -output_bam $PWD/output/ERR204987/ERR204987.juncmut.filt.bam \
-    -reference $PWD/reference/GRCh38.d1.vd1.fa \
-    -control_file $PWD/control_panel/SJ_control_2_4_liftHg38_chr.sort.bed.gz $PWD/control_panel/gtex_hg38_r2s8.bed.gz \
-    -genecode_gene_file $PWD/gencode/wgEncodeGencodeCompV45.txt.gz \
-    -read_num_thres 3 -freq_thres 0.05 -mut_num_thres 2 -mut_freq_thres 0.05
+mkdir -p $PWD/output/ERR188044
+apptainer exec $PWD/image/juncmut_0.6.0.sif \
+  juncmut detect \
+    $PWD/bam/ERR188044/ERR188044.SJ.out.tab \
+    $PWD/bam/ERR188044/ERR188044.Aligned.sortedByCoord.out.bam \
+    $PWD/output/ERR188044/ERR188044.juncmut.txt \
+    $PWD/reference/GRCh38.d1.vd1.fa \
+    $PWD/gencode/gencode.v46.basic.annotation.gtf.gz \
+    --control_file $PWD/control_panel/SJ_control_2_4_liftHg38_chr.sort.bed.gz $PWD/control_panel/gtex_hg38_r2s8.bed.gz \
+    --read_num_thres 3 --freq_thres 0.05 --mut_num_thres 2 --mut_freq_thres 0.05
+
+apptainer exec $PWD/image/juncmut_0.6.0.sif \
+  juncmut filt_bam \
+    $PWD/output/ERR188044/ERR188044.juncmut.txt \
+    $PWD/bam/ERR188044/ERR188044.Aligned.sortedByCoord.out.bam \
+    $PWD/output/ERR188044/ERR188044.juncmut.filt.bam \
+    $PWD/gencode/gencode.v46.basic.annotation.gtf.gz
 ```
 
-After successful completion, you will be able to find the result file names as `$PWD/output/ERR204987/ERR204987.juncmut.txt`. 
+After successful completion, you will be able to find the result file names as `$PWD/output/ERR188044/ERR188044.juncmut.txt`. 
 
 ```
 $PWD/output/
-    |- ERR204987/
-        |- ERR204987.juncmut.filt.bam
-        |- ERR204987.juncmut.filt.bam.bai
-        |- ERR204987.juncmut.txt
+    ├ ERR188044/
+    ├── ERR188044.juncmut.filt.bam
+    ├── ERR188044.juncmut.filt.bam.bai
+    └── ERR188044.juncmut.txt
 ```
 
-## annot stage
+## sjclass stage
+
+This step classifies the types of splicing consequences. Furthermore, this step predicts the resulting amino acid changes, the generation of premature termination codons (PTCs), and assess the susceptibility to nonsense-mediated decay (NMD).
+
+```
+apptainer exec $PWD/image/juncmut_0.6.0.sif \
+  juncmut sjclass \
+    $PWD/output/ERR188044/ERR188044.juncmut.txt \
+    $PWD/output/ERR188044/ERR188044.juncmut.sjclass.txt \
+    $PWD/output/ERR188044/ERR188044.juncmut.filt.bam \
+    $PWD/bam/ERR188044/ERR188044.SJ.out.tab \
+    $PWD/reference/GRCh38.d1.vd1.fa \
+    $PWD/gencode/gencode.v46.basic.annotation.gtf.gz
+```
+
+After successful execution, you will be able to find the result file names as `$PWD/output/ERR188044/ERR188044.juncmut.sjclass.txt`.
+
+## annot and filt stage
 
 This step annotates gene information to the SSCV data obtained above.
 
 ```
-singularity exec $PWD/image/juncmut_0.5.5.sif \
+apptainer exec $PWD/image/juncmut_0.6.0.sif \
   juncmut annot \
-    -input_file $PWD/output/ERR204987/ERR204987.juncmut.txt \
-    -output_file $PWD/output/ERR204987/ERR204987.juncmut.annot.txt \
-    -reference $PWD/reference/GRCh38.d1.vd1.fa \
-    -gnomad s3://gnomad-public-us-east-1/release/3.0/vcf/genomes/gnomad.genomes.r3.0.sites.vcf.bgz
+    $PWD/output/ERR188044/ERR188044.juncmut.txt \
+    $PWD/output/ERR188044/ERR188044.juncmut.annot.txt \
+    $PWD/reference/GRCh38.d1.vd1.fa \
+    --gnomad s3://gnomad-public-us-east-1/release/3.0/vcf/genomes/gnomad.genomes.r3.0.sites.vcf.bgz
 ```
 
-After successful execution, you will be able to find the result file names as `$PWD/output/ERR204987/ERR204987.juncmut.annot.txt`.
+After successful execution, you will be able to find the result file names as `$PWD/output/ERR188044/ERR188044.juncmut.annot.txt`.
+
+Next step removes common variants (those whose allele frequencies are greater than 0.01 according to the gnomAD database).
+
+```
+apptainer exec $PWD/image/juncmut_0.6.0.sif \
+  juncmut filt \
+    $PWD/output/ERR188044/ERR188044.juncmut.annot.txt \
+    $PWD/output/ERR188044/ERR188044.juncmut.annot.filt.txt
+```
+
+After successful execution, you will be able to find the result file names as `$PWD/output/ERR188044/ERR188044.juncmut.annot.filt.txt`.
