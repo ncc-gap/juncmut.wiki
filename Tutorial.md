@@ -122,9 +122,9 @@ wget https://zenodo.org/records/10686502/files/gtex_hg38_r2s8.bed.gz -P $PWD/con
 apptainer exec $PWD/image/juncmut_0.6.0.sif tabix $PWD/control_panel/gtex_hg38_r2s8.bed.gz
 ```
 
-## get stage
+## detect stage
 
-This step gets the SSCV result. (few minutes)
+This step detects the SSCV result. (few minutes)
 ```
 mkdir -p $PWD/output/ERR188044
 apptainer exec $PWD/image/juncmut_0.6.0.sif \
